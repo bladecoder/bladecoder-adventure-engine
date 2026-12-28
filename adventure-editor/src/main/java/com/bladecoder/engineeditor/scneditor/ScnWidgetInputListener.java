@@ -244,7 +244,7 @@ public class ScnWidgetInputListener extends ClickListener {
 
     super.touchDragged(event, x, y, pointer);
 
-    if (Gdx.input.isButtonPressed(Buttons.LEFT)) {
+    if (draggingMode != DraggingModes.NONE) {
       Scene scn = scnWidget.getScene();
 
       if (scn == null) return;
@@ -286,8 +286,9 @@ public class ScnWidgetInputListener extends ClickListener {
           Ctx.project.setModified();
         }
       } else if (draggingMode == DraggingModes.DRAGGING_REFPOINT) {
-        Vector2 refPoint = ((InteractiveActor) selActor).getRefPoint();
-        refPoint.add(d.x, d.y);
+        InteractiveActor actor = (InteractiveActor) selActor;
+        Vector2 refPoint = actor.getRefPoint();
+        actor.setRefPoint(refPoint.x + d.x, refPoint.y + d.y);
         Ctx.project.setModified();
       } else if (draggingMode == DraggingModes.DRAGGING_BBOX_POINT) {
         Polygon poly = selActor.getBBox();
@@ -357,9 +358,12 @@ public class ScnWidgetInputListener extends ClickListener {
         || draggingMode == DraggingModes.SCALE_LOCK_ACTOR) {
       Ctx.project.getUndoStack().add(new UndoScale((SpriteActor) selActor, new Vector2(undoOrg)));
     } else if (draggingMode == DraggingModes.DRAGGING_REFPOINT) {
-      Ctx.project
-          .getUndoStack()
-          .add(new UndoRefPosition((InteractiveActor) selActor, new Vector2(undoOrg)));
+      InteractiveActor actor = (InteractiveActor) selActor;
+      Vector2 refPoint = actor.getRefPoint();
+      if (!refPoint.epsilonEquals(undoOrg, 0.0001f)) {
+        Ctx.project.setModified();
+        Ctx.project.getUndoStack().add(new UndoRefPosition(actor, new Vector2(undoOrg)));
+      }
     } else if (draggingMode == DraggingModes.DRAGGING_BBOX_POINT) {
       Ctx.project
           .getUndoStack()

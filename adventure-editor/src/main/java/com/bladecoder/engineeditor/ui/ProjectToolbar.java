@@ -120,13 +120,7 @@ public class ProjectToolbar extends Table {
         new ChangeListener() {
           @Override
           public void changed(ChangeEvent event, Actor actor) {
-            saveProjectAndExecute(
-                new Runnable() {
-                  @Override
-                  public void run() {
-                    exit();
-                  }
-                });
+            exit();
           }
         });
 

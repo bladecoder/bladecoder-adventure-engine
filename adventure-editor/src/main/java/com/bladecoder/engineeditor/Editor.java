@@ -3,6 +3,8 @@ package com.bladecoder.engineeditor;
 import com.badlogic.gdx.ApplicationListener;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Input.Keys;
+import com.badlogic.gdx.backends.lwjgl3.Lwjgl3Graphics;
+import com.badlogic.gdx.backends.lwjgl3.Lwjgl3WindowAdapter;
 import com.badlogic.gdx.graphics.GL20;
 import com.badlogic.gdx.scenes.scene2d.Stage;
 import com.badlogic.gdx.scenes.scene2d.ui.*;
@@ -25,8 +27,6 @@ import com.kotcrab.vis.ui.widget.file.FileChooser;
 import com.strongjoshua.console.GUIConsole;
 import java.io.File;
 import java.io.IOException;
-
-// TODO: Set TITLE in window bar. Set '*' in the title when modified
 
 public class Editor implements ApplicationListener {
   public static final String SKIN = "skin/BladeSkin/blade-skin.json";
@@ -113,6 +113,17 @@ public class Editor implements ApplicationListener {
 
     stage.setScrollFocus(scnEditor.getScnWidget());
     stage.setKeyboardFocus(scnEditor.getScnWidget());
+
+    ((Lwjgl3Graphics) Gdx.graphics)
+        .getWindow()
+        .setWindowListener(
+            new Lwjgl3WindowAdapter() {
+              @Override
+              public boolean closeRequested() {
+                Editor.this.exit();
+                return false;
+              }
+            });
 
     // TooltipManager.getInstance().instant();
     TooltipManager.getInstance().initialTime = 0.2f;

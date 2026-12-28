@@ -2,7 +2,6 @@ package com.bladecoder.engineeditor.model;
 
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.backends.lwjgl3.Lwjgl3Graphics;
-import com.badlogic.gdx.backends.lwjgl3.Lwjgl3Window;
 import com.badlogic.gdx.files.FileHandle;
 import com.badlogic.gdx.utils.SerializationException;
 import com.bladecoder.engine.actions.ActionFactory;
@@ -153,6 +152,7 @@ public class Project extends PropertyChange {
 
   public void setModified(Object source, String property, Object oldValue, Object newValue) {
     modified = true;
+    updateWindowTitle();
     PropertyChangeEvent evt = new PropertyChangeEvent(source, property, oldValue, newValue);
     firePropertyChange(evt);
   }
@@ -294,6 +294,7 @@ public class Project extends PropertyChange {
       i18n.save();
 
       modified = false;
+      updateWindowTitle();
       firePropertyChange(NOTIFY_PROJECT_SAVED);
     }
   }
@@ -302,6 +303,8 @@ public class Project extends PropertyChange {
     setSelectedScene(null);
     this.projectFile = null;
     this.projectConfig = null;
+    modified = false;
+    updateWindowTitle();
     firePropertyChange(NOTIFY_PROJECT_LOADED);
   }
 
@@ -366,10 +369,7 @@ public class Project extends PropertyChange {
               .build();
       projectConfig.load(new FileInputStream(getAssetPath() + "/" + Config.PROPERTIES_FILENAME));
       modified = false;
-
-      Lwjgl3Window window = ((Lwjgl3Graphics) Gdx.graphics).getWindow();
-      window.setTitle(
-          "Adventure Editor v" + Versions.getVersion() + " - " + projectFile.getAbsolutePath());
+      updateWindowTitle();
 
       firePropertyChange(NOTIFY_PROJECT_LOADED);
     } else {
@@ -519,8 +519,19 @@ public class Project extends PropertyChange {
     return modified;
   }
 
+  private void updateWindowTitle() {
+    if (!(Gdx.graphics instanceof Lwjgl3Graphics)) return;
+
+    String title = "Adventure Editor v" + Versions.getVersion();
+    if (projectFile != null) title += " - " + projectFile.getAbsolutePath();
+    if (modified) title += " *";
+
+    ((Lwjgl3Graphics) Gdx.graphics).getWindow().setTitle(title);
+  }
+
   public void setModified() {
     modified = true;
+    updateWindowTitle();
     firePropertyChange(NOTIFY_MODEL_MODIFIED);
   }
 
